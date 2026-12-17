@@ -1,7 +1,7 @@
 // config/WebConfig.java
 package config;
 
-import controllers.AuthInterceptor;
+import controllers.AuthController;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
@@ -9,9 +9,9 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
-    private final AuthInterceptor auth;
+    private final AuthController auth;
 
-    public WebConfig(AuthInterceptor auth) {
+    public WebConfig(AuthController auth) {
         this.auth = auth;
     }
 

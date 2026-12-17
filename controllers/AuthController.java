@@ -10,6 +10,8 @@ import models.User;
 import org.bouncycastle.crypto.generators.Argon2BytesGenerator;
 import org.bouncycastle.crypto.params.Argon2Parameters;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
@@ -21,9 +23,10 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
 
 @Component
-public class AuthController {
+public class AuthController implements HandlerInterceptor {
     private static final long TOKEN_TTL_SECS = 3600;
 
     public record LoginDto(String email, String password) {}
@@ -94,7 +97,17 @@ public class AuthController {
                 .body(Map.of("message", "Logged out"));
     }
 
-    DecodedJWT verifyToken(HttpServletRequest request) {
+    /** Middleware: rejects requests that don't carry a valid token. */
+    @Override
+    public boolean preHandle(HttpServletRequest req, HttpServletResponse res, Object handler) throws IOException {
+        if (verifyToken(req) != null) return true;
+        res.setStatus(401);
+        res.setContentType("application/json");
+        res.getWriter().write("{\"error\":\"unauthorized\"}");
+        return false;
+    }
+
+    private DecodedJWT verifyToken(HttpServletRequest request) {
         String token = extractToken(request);
         if (token == null) return null;
         try {
