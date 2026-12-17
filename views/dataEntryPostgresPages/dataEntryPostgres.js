@@ -1,3 +1,4 @@
+// views/dataEntryPostgresPages/dataEntryPostgres.js
 (() => {
   const API = "/api/data-entry-postgres";
   const FIELDS = ["fieldA", "fieldB", "fieldC"];

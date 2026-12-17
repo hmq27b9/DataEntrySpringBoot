@@ -1,3 +1,4 @@
+// views/dataEntryMongoPages/dataEntryMongo.js
 (() => {
   const API = "/api/data-entry-mongo";
   const FIELDS = ["fieldA", "fieldB", "fieldC"];
