@@ -1,7 +1,7 @@
 // controllers/DataEntryMongoController.java
 package controllers;
 
-import config.AppState;
+import com.mongodb.client.MongoDatabase;
 import models.DataEntryMongo;
 import models.DataEntryMongoJson;
 import models.EntryDto;
@@ -21,10 +21,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class DataEntryMongoController {
     private static final String COLLECTION_NAME = "data_entry_mongo";
-    private final AppState state;
+    private final MongoDatabase mongo;
 
-    public DataEntryMongoController(AppState state) {
-        this.state = state;
+    public DataEntryMongoController(MongoDatabase mongo) {
+        this.mongo = mongo;
     }
 
     public ResponseEntity<Object> list() {
@@ -81,7 +81,7 @@ public class DataEntryMongoController {
     }
 
     private MongoCollection<Document> collection() {
-        return state.mongo().getCollection(COLLECTION_NAME);
+        return mongo.getCollection(COLLECTION_NAME);
     }
 
     private static DataEntryMongoJson json(Document d) {

@@ -5,7 +5,7 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
-import config.AppState;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import models.User;
 import org.bouncycastle.crypto.generators.Argon2BytesGenerator;
 import org.bouncycastle.crypto.params.Argon2Parameters;
@@ -31,14 +31,14 @@ public class AuthController implements HandlerInterceptor {
 
     public record LoginDto(String email, String password) {}
 
-    private final AppState state;
+    private final JdbcClient pg;
     private final Algorithm algorithm;
     private final String issuer;
     private final String audience;
     private final boolean secureCookie;
 
-    public AuthController(AppState state, Environment env) {
-        this.state = state;
+    public AuthController(JdbcClient pg, Environment env) {
+        this.pg = pg;
         String secret = env.getProperty("JWT_SECRET", "");
         if (secret.isEmpty()) throw new IllegalStateException("JWT_SECRET missing from .env");
         this.algorithm = Algorithm.HMAC256(secret);
@@ -56,7 +56,7 @@ public class AuthController implements HandlerInterceptor {
 
         User user;
         try {
-            user = state.pg()
+            user = pg
                     .sql("SELECT id, username, email, password_hash FROM users WHERE email = ?")
                     .param(dto.email())
                     .query((rs, n) -> new User(rs.getInt("id"), rs.getString("username"),

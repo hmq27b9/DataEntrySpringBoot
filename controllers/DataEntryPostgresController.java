@@ -1,7 +1,7 @@
 // controllers/DataEntryPostgresController.java
 package controllers;
 
-import config.AppState;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import models.DataEntryPostgres;
 import models.EntryDto;
 import java.sql.ResultSet;
@@ -18,15 +18,15 @@ import org.springframework.stereotype.Component;
 @Component
 public class DataEntryPostgresController {
     private static final String COLUMNS = "id, field_a, field_b, field_c, created_at, updated_at";
-    private final AppState state;
+    private final JdbcClient pg;
 
-    public DataEntryPostgresController(AppState state) {
-        this.state = state;
+    public DataEntryPostgresController(JdbcClient pg) {
+        this.pg = pg;
     }
 
     public ResponseEntity<Object> list() {
         try {
-            var entries = state.pg()
+            var entries = pg
                     .sql("SELECT " + COLUMNS + " FROM data_entry_postgres ORDER BY created_at DESC")
                     .query((rs, n) -> map(rs))
                     .list();
@@ -43,7 +43,7 @@ public class DataEntryPostgresController {
         var entry = new DataEntryPostgres(
                 UUID.randomUUID(), dto.fieldA(), dto.fieldB(), dto.fieldC(), now, now);
         try {
-            state.pg()
+            pg
                     .sql("INSERT INTO data_entry_postgres (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?)")
                     .params(entry.id(), entry.fieldA(), entry.fieldB(), entry.fieldC(), now, now)
                     .update();
@@ -56,7 +56,7 @@ public class DataEntryPostgresController {
     public ResponseEntity<Object> update(UUID id, EntryDto dto) {
         if (!dto.hasRequired()) return error(400, "field_a and field_b are required");
         try {
-            var row = state.pg()
+            var row = pg
                     .sql("UPDATE data_entry_postgres SET field_a=?, field_b=?, field_c=?, "
                             + "updated_at=NOW() AT TIME ZONE 'utc' WHERE id=? RETURNING " + COLUMNS)
                     .params(dto.fieldA(), dto.fieldB(), dto.fieldC(), id)
@@ -72,7 +72,7 @@ public class DataEntryPostgresController {
 
     public ResponseEntity<Object> remove(UUID id) {
         try {
-            state.pg().sql("DELETE FROM data_entry_postgres WHERE id=?").param(id).update();
+            pg.sql("DELETE FROM data_entry_postgres WHERE id=?").param(id).update();
             return ResponseEntity.noContent().build();
         } catch (DataAccessException e) {
             return error(500, e.getMessage());
