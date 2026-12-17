@@ -3,7 +3,6 @@ package controllers;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import models.DataEntryPostgres;
-import models.EntryDto;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
@@ -17,6 +16,12 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class DataEntryPostgresController {
+    public record EntryDto(String fieldA, String fieldB, String fieldC) {
+        boolean hasRequired() {
+            return fieldA != null && !fieldA.isBlank() && fieldB != null && !fieldB.isBlank();
+        }
+    }
+
     private static final String COLUMNS = "id, field_a, field_b, field_c, created_at, updated_at";
     private final JdbcClient pg;
 

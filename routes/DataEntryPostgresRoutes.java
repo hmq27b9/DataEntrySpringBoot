@@ -2,7 +2,7 @@
 package routes;
 
 import controllers.DataEntryPostgresController;
-import models.EntryDto;
+import controllers.DataEntryPostgresController.EntryDto;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

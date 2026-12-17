@@ -3,13 +3,13 @@ package controllers;
 
 import com.mongodb.client.MongoDatabase;
 import models.DataEntryMongo;
-import models.DataEntryMongoJson;
-import models.EntryDto;
 import com.mongodb.MongoException;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.FindOneAndUpdateOptions;
 import com.mongodb.client.model.ReturnDocument;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Map;
@@ -20,6 +20,12 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class DataEntryMongoController {
+    public record EntryDto(String fieldA, String fieldB, String fieldC) {
+        boolean hasRequired() {
+            return fieldA != null && !fieldA.isBlank() && fieldB != null && !fieldB.isBlank();
+        }
+    }
+
     private static final String COLLECTION_NAME = "data_entry_mongo";
     private final MongoDatabase mongo;
 
@@ -29,7 +35,7 @@ public class DataEntryMongoController {
 
     public ResponseEntity<Object> list() {
         try {
-            var entries = collection().find().map(d -> json(d)).into(new ArrayList<>());
+            var entries = collection().find().map(DataEntryMongo::fromDocument).into(new ArrayList<>());
             return ResponseEntity.ok(Map.of("entries", entries));
         } catch (MongoException e) {
             return error(500, e.getMessage());
@@ -39,11 +45,11 @@ public class DataEntryMongoController {
     public ResponseEntity<Object> create(EntryDto dto) {
         if (!dto.hasRequired()) return error(400, "field_a and field_b are required");
 
-        Date now = new Date();
-        var entry = new DataEntryMongo(new ObjectId(), dto.fieldA(), dto.fieldB(), dto.fieldC(), now, now);
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+        var entry = new DataEntryMongo(new ObjectId().toHexString(), dto.fieldA(), dto.fieldB(), dto.fieldC(), now, now);
         try {
             collection().insertOne(entry.toDocument());
-            return ResponseEntity.status(201).body(Map.of("entry", DataEntryMongoJson.from(entry)));
+            return ResponseEntity.status(201).body(Map.of("entry", entry));
         } catch (MongoException e) {
             return error(500, e.getMessage());
         }
@@ -64,7 +70,7 @@ public class DataEntryMongoController {
                     new FindOneAndUpdateOptions().returnDocument(ReturnDocument.AFTER));
             return updated == null
                     ? error(404, "Entry not found")
-                    : ResponseEntity.ok(Map.of("entry", json(updated)));
+                    : ResponseEntity.ok(Map.of("entry", DataEntryMongo.fromDocument(updated)));
         } catch (MongoException e) {
             return error(500, e.getMessage());
         }
@@ -82,10 +88,6 @@ public class DataEntryMongoController {
 
     private MongoCollection<Document> collection() {
         return mongo.getCollection(COLLECTION_NAME);
-    }
-
-    private static DataEntryMongoJson json(Document d) {
-        return DataEntryMongoJson.from(DataEntryMongo.fromDocument(d));
     }
 
     private static ResponseEntity<Object> error(int status, String message) {

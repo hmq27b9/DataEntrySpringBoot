@@ -2,7 +2,7 @@
 package routes;
 
 import controllers.DataEntryMongoController;
-import models.EntryDto;
+import controllers.DataEntryMongoController.EntryDto;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
