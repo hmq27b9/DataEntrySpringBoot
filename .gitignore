@@ -1,3 +1,7 @@
 target
 .env
 .vscode
+.gradle
+build/
+local.properties
+captures/

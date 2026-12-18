@@ -24,6 +24,6 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/views/**").addResourceLocations("file:views/");
+        registry.addResourceHandler("/viewsWebVanilla/**").addResourceLocations("file:viewsWebVanilla/");
     }
 }
