@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- viewsAndroidKotlin/app/src/main/res/values/colors.xml -->
+<resources>
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+    <color name="dirty">#F5F5F5</color>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- viewsAndroidKotlin/app/src/main/res/menu/main_menu.xml -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/action_dashboard" android:title="@string/dashboard" app:showAsAction="never" />
+    <item android:id="@+id/action_mongo" android:title="@string/mongo_data_entry" app:showAsAction="never" />
+    <item android:id="@+id/action_postgres" android:title="@string/postgres_data_entry" app:showAsAction="never" />
+    <item android:id="@+id/action_logout" android:title="@string/logout" app:showAsAction="never" />
+</menu>

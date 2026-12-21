@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- viewsAndroidKotlin/app/src/main/res/values/strings.xml -->
+<resources>
+    <string name="app_name">DataEntrySpringBoot</string>
+    <string name="sign_in">Sign in</string>
+    <string name="email">email</string>
+    <string name="password">password</string>
+    <string name="continue_label">continue</string>
+    <string name="dashboard">dashboard</string>
+    <string name="mongo_data_entry">mongo data entry</string>
+    <string name="postgres_data_entry">postgres data entry</string>
+    <string name="logout">logout</string>
+    <string name="add_row">+ row</string>
+    <string name="save">save</string>
+    <string name="field_a">field_a *</string>
+    <string name="field_b">field_b *</string>
+    <string name="field_c">field_c</string>
+    <string name="empty_entries">no entries — tap "+ row" to add one</string>
+</resources>
