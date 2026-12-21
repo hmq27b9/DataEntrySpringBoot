@@ -6,3 +6,8 @@ mvn spring-boot:run
 
 mvn spring-boot:run \
 Build in android studio
+
+# Test views android kotlin
+
+mvn spring-boot:run \
+Build in android studio
